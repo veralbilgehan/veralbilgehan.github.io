@@ -1,0 +1,13 @@
+{
+  "name": "stitch-enterprise-management-system-design",
+  "version": "1.0.0",
+  "description": "Local-First & Zero-Knowledge ERP Integration",
+  "main": "index.html",
+  "scripts": {
+    "dev": "serve -p 5000",
+    "build": "echo 'No build required'"
+  },
+  "devDependencies": {
+    "serve": "^14.2.1"
+  }
+}

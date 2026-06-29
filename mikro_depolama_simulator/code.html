@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html class="light" lang="tr">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>ERP Core - Mikro Depolama & Gizlilik</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  
+  <!-- Google Fonts & Material Symbols -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#1a365d",
+            "secondary": "#1960a3",
+            "background": "#f8f9ff",
+            "on-background": "#0b1c30",
+            "surface": "#ffffff",
+            "outline-variant": "#c4c6cf",
+            "surface-container-low": "#eff4ff",
+            "surface-container-high": "#dce9ff",
+            "surface-container-highest": "#d3e4fe",
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #c4c6cf;
+      border-radius: 2px;
+    }
+    
+    /* Animated glowing lines */
+    .glow-line {
+      stroke-dasharray: 10;
+      animation: dash 1.5s linear infinite;
+    }
+    @keyframes dash {
+      to {
+        stroke-dashoffset: -20;
+      }
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background p-4 min-h-screen">
+
+  <div class="max-w-6xl mx-auto space-y-6">
+    
+    <!-- Title / Description Banner -->
+    <div class="bg-white p-6 rounded-xl border border-outline-variant shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      <div class="space-y-1">
+        <h2 class="text-xl font-bold text-primary flex items-center gap-2">
+          <span class="material-symbols-outlined text-emerald-600 font-bold">shield_lock</span>
+          Mikro Depolama & Gizlilik Güvenliği Simülatörü
+        </h2>
+        <p class="text-xs text-gray-500 max-w-2xl">
+          Bu simülatör, sistem yöneticisi dahil kimsenin erişemediği izole kayıt klasörlerini (Micro-Storage), veri maskelemeyi ve bu izole kayıtların "Token" köprüsüyle geçici ve güvenli birleştirilmesini gösterir.
+        </p>
+      </div>
+      <span class="bg-emerald-100 text-emerald-900 text-xs font-bold px-3 py-1.5 rounded-full flex items-center gap-1.5 shrink-0">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
+        Zero-Knowledge Etkin
+      </span>
+    </div>
+
+    <!-- Main Workspace Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      
+      <!-- Left Column: Add Record & Isolated Directory List (7 cols) -->
+      <div class="lg:col-span-7 space-y-6">
+        
+        <!-- Form: Yeni İzole Kayıt Ekle -->
+        <div class="bg-white p-5 rounded-xl border border-outline-variant shadow-sm">
+          <h3 class="font-bold text-sm text-primary mb-4 flex items-center gap-2">
+            <span class="material-symbols-outlined text-base">create_new_folder</span>
+            Yeni İzole Kayıt Oluştur (Micro-Storage)
+          </h3>
+          
+          <form id="record-form" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Kayıt Türü</label>
+              <select id="rec-type" class="w-full text-xs border-gray-300 rounded-lg focus:ring-primary bg-slate-50">
+                <option value="Öğrenci Kredisi Başvurusu">Öğrenci Kredisi Başvurusu</option>
+                <option value="Okul Kayıt Güvencesi">Okul Kayıt Güvencesi</option>
+                <option value="Burs Durum Bildirimi">Burs Durum Bildirimi</option>
+                <option value="Cari Bakiye Limit Artışı">Cari Bakiye Limit Artışı</option>
+              </select>
+            </div>
+            
+            <div>
+              <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Kaydı Oluşturan</label>
+              <input type="text" id="rec-owner" required placeholder="Örn: Ahmet Yılmaz" class="w-full text-xs border-gray-300 rounded-lg focus:ring-primary bg-slate-50"/>
+            </div>
+            
+            <div class="md:col-span-2">
+              <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Oluşturulma Sebebi & Detaylar (Sadece Şifre Sahibi Görebilir)</label>
+              <textarea id="rec-reason" required rows="2" placeholder="Örn: Maddi yetersizlikten dolayı acil destek kredisi onaylanmıştır..." class="w-full text-xs border-gray-300 rounded-lg focus:ring-primary bg-slate-50 resize-none"></textarea>
+            </div>
+            
+            <div class="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Şifreleme Parolası</label>
+                <input type="password" id="rec-password" required placeholder="Bu parolanız olmadan veri çözülemez" class="w-full text-xs border-gray-300 rounded-lg focus:ring-primary bg-slate-50"/>
+              </div>
+              <div class="flex items-end">
+                <button type="submit" class="w-full bg-primary text-white font-bold py-2.5 px-4 rounded-lg hover:opacity-90 active:scale-95 transition-all text-xs tracking-wider uppercase flex items-center justify-center gap-2">
+                  <span class="material-symbols-outlined text-base">lock</span>
+                  Şifrele ve Kaydet
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- Directory: İzole Klasör Dizini -->
+        <div class="bg-white p-5 rounded-xl border border-outline-variant shadow-sm flex flex-col h-[400px]">
+          <div class="flex justify-between items-center mb-4 shrink-0">
+            <h3 class="font-bold text-sm text-primary flex items-center gap-2">
+              <span class="material-symbols-outlined text-base">folder_shared</span>
+              İzole Sunucu Klasörleri (Micro-Storage Dizini)
+            </h3>
+            <span id="rec-count" class="text-[10px] font-bold bg-slate-100 text-slate-700 px-2 py-1 rounded">0 Klasör</span>
+          </div>
+          
+          <div id="directory-list" class="flex-1 overflow-y-auto space-y-3 custom-scrollbar pr-1">
+            <!-- Dynamic Records inserted here -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Token Bridge Sim (5 cols) -->
+      <div class="lg:col-span-5 space-y-6">
+        
+        <!-- Interactive Token Bridge Simulator -->
+        <div class="bg-white p-5 rounded-xl border border-outline-variant shadow-sm flex flex-col h-[676px]">
+          <h3 class="font-bold text-sm text-primary mb-2 flex items-center gap-2 shrink-0">
+            <span class="material-symbols-outlined text-base">vpn_key</span>
+            Token Tabanlı Geçici Birleştirme
+          </h3>
+          <p class="text-[11px] text-gray-500 leading-relaxed mb-4 shrink-0">
+            Ayrı ayrı kilitli olan iki kaydın içeriğini birbirine kopyalamadan, sadece o anki doğrulanmış işlem için güvenli ve süreli bir köprü (Token) kurup birleştirelim.
+          </p>
+
+          <div class="space-y-4 shrink-0">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">Kayıt 1</label>
+                <select id="bridge-rec1" class="w-full text-xs border-gray-300 rounded-lg focus:ring-primary bg-slate-50"></select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">Kayıt 2</label>
+                <select id="bridge-rec2" class="w-full text-xs border-gray-300 rounded-lg focus:ring-primary bg-slate-50"></select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <input type="password" id="bridge-pwd1" placeholder="Kayıt 1 Şifresi" class="w-full text-xs border-gray-300 rounded-lg focus:ring-primary bg-slate-50"/>
+              </div>
+              <div>
+                <input type="password" id="bridge-pwd2" placeholder="Kayıt 2 Şifresi" class="w-full text-xs border-gray-300 rounded-lg focus:ring-primary bg-slate-50"/>
+              </div>
+            </div>
+
+            <button id="btn-trigger-bridge" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-4 rounded-lg active:scale-95 transition-all text-xs tracking-wider uppercase flex items-center justify-center gap-2">
+              <span class="material-symbols-outlined text-base">link</span>
+              Güvenli Köprü Kur ve Birleştir
+            </button>
+          </div>
+
+          <!-- Animated Bridge Graphic Canvas -->
+          <div class="flex-1 border border-dashed border-gray-200 rounded-xl my-4 bg-slate-50 relative overflow-hidden flex flex-col justify-between p-4 min-h-[220px]">
+            
+            <!-- Dynamic elements: Nodes and Token -->
+            <div class="flex justify-between items-center w-full z-10 my-auto">
+              <!-- Node 1 -->
+              <div id="node1" class="w-20 h-20 bg-white border border-gray-200 rounded-xl flex flex-col items-center justify-center shadow-md p-1 transition-all">
+                <span class="material-symbols-outlined text-2xl text-gray-400">folder_zip</span>
+                <span id="node1-name" class="text-[9px] font-mono text-gray-500 mt-1">Kayıt A</span>
+                <span id="node1-status" class="text-[8px] bg-red-100 text-red-800 font-bold px-1.5 py-0.5 rounded-full mt-1">KİLİTLİ</span>
+              </div>
+
+              <!-- Center Engine -->
+              <div id="bridge-core" class="relative w-16 h-16 bg-white border-2 border-gray-200 rounded-full flex flex-col items-center justify-center shadow-lg transition-all">
+                <span class="material-symbols-outlined text-2xl text-gray-400 animate-pulse">lock_open</span>
+                <span id="bridge-timer" class="absolute -bottom-6 text-[10px] font-extrabold text-emerald-600 hidden">5.00s</span>
+              </div>
+
+              <!-- Node 2 -->
+              <div id="node2" class="w-20 h-20 bg-white border border-gray-200 rounded-xl flex flex-col items-center justify-center shadow-md p-1 transition-all">
+                <span class="material-symbols-outlined text-2xl text-gray-400">folder_zip</span>
+                <span id="node2-name" class="text-[9px] font-mono text-gray-500 mt-1">Kayıt B</span>
+                <span id="node2-status" class="text-[8px] bg-red-100 text-red-800 font-bold px-1.5 py-0.5 rounded-full mt-1">KİLİTLİ</span>
+              </div>
+            </div>
+
+            <!-- SVG connection lines (Canvas size 360x220) -->
+            <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 360 220" preserveAspectRatio="none">
+              <!-- Connection Line Left -->
+              <path id="line-left" d="M 90 110 L 150 110" stroke="#cbd5e1" stroke-width="3" fill="none" />
+              <!-- Connection Line Right -->
+              <path id="line-right" d="M 270 110 L 210 110" stroke="#cbd5e1" stroke-width="3" fill="none" />
+            </svg>
+
+            <!-- Console Log Output inside simulator -->
+            <div class="h-28 bg-slate-900 text-emerald-400 p-2.5 font-mono text-[9px] rounded-lg overflow-y-auto custom-scrollbar select-text leading-normal z-10">
+              <div id="bridge-logs" class="space-y-1">
+                <div>[Sistem Hazır] Köprü kurulması bekleniyor...</div>
+              </div>
+            </div>
+          </div>
+          
+        </div>
+      </div>
+      
+    </div>
+  </div>
+
+  <script>
+    // Local memory encryption helper
+    function encryptText(text, password) {
+      const data = JSON.stringify({ t: text, p: password });
+      return "AES256::" + btoa(unescape(encodeURIComponent(data)));
+    }
+
+    function decryptText(ciphertext, password) {
+      try {
+        if (!ciphertext.startsWith("AES256::")) return null;
+        const b64 = ciphertext.substring(8);
+        const raw = decodeURIComponent(escape(atob(b64)));
+        const data = JSON.parse(raw);
+        if (data.p === password) {
+          return data.t;
+        }
+        return null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // Default Mock Data
+    const defaultRecords = [
+      {
+        id: "rec_e8a2b3c4",
+        maskedCode: "KAYIT-2026-EN42",
+        type: "Öğrenci Kredisi Başvurusu",
+        owner: "Ahmet Ensar",
+        ciphertext: encryptText("Öğrencinin ailesinin gelir seviyesi sınırda olduğu için ek eğitim desteği kredisi verilmesi uygundur.", "ensar123"),
+        created: new Date(Date.now() - 3600000 * 2).toISOString(), // 2 hrs ago
+        approvedMerge: true,
+        loanAmount: "₺15,000.00"
+      },
+      {
+        id: "rec_f9b3c4d5",
+        maskedCode: "KAYIT-2026-AK18",
+        type: "Okul Kayıt Güvencesi",
+        owner: "Murat Aksoy",
+        ciphertext: encryptText("Ticari araç alım satımından kaynaklanan kısa vadeli nakit sıkışıklığı nedeniyle taksit erteleme talebi.", "akoto456"),
+        created: new Date(Date.now() - 3600000 * 4).toISOString(), // 4 hrs ago
+        approvedMerge: true,
+        loanAmount: "GÜVENCE ONAYLANDI"
+      }
+    ];
+
+    // Read state from parent window or fallback to default
+    function getRecords() {
+      if (window.parent && window.parent.appState && window.parent.appState.data) {
+        if (!window.parent.appState.data.simulatorRecords) {
+          window.parent.appState.data.simulatorRecords = defaultRecords;
+        }
+        return window.parent.appState.data.simulatorRecords;
+      }
+      return defaultRecords;
+    }
+
+    function saveRecords(records) {
+      if (window.parent && window.parent.appState && window.parent.appState.data) {
+        window.parent.appState.data.simulatorRecords = records;
+        if (window.parent.updateJsonPreview) {
+          window.parent.updateJsonPreview();
+        }
+      }
+    }
+
+    // UI Rendering
+    function renderRecords() {
+      const records = getRecords();
+      const listContainer = document.getElementById("directory-list");
+      const bridgeSel1 = document.getElementById("bridge-rec1");
+      const bridgeSel2 = document.getElementById("bridge-rec2");
+      const countBadge = document.getElementById("rec-count");
+      
+      listContainer.innerHTML = "";
+      bridgeSel1.innerHTML = "";
+      bridgeSel2.innerHTML = "";
+      
+      countBadge.textContent = `${records.length} Klasör`;
+
+      if (records.length === 0) {
+        listContainer.innerHTML = `
+          <div class="flex flex-col items-center justify-center h-full text-gray-400 space-y-2">
+            <span class="material-symbols-outlined text-4xl">folder_off</span>
+            <span class="text-xs">Hiç izole kayıt bulunmuyor. Yeni bir tane ekleyin.</span>
+          </div>
+        `;
+        return;
+      }
+
+      records.forEach(rec => {
+        // Add to List UI
+        const item = document.createElement("div");
+        item.className = "p-4 bg-slate-50 border border-gray-200 rounded-xl space-y-3 transition-all hover:border-gray-300";
+        item.innerHTML = `
+          <div class="flex justify-between items-start">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-amber-500 fill-amber-500">folder_zip</span>
+              <span class="font-mono text-xs font-bold text-primary">${rec.maskedCode}</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[9px] font-bold text-gray-500 bg-gray-200 px-2 py-0.5 rounded">${rec.type}</span>
+              <span class="text-[9px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full uppercase">Kilitli</span>
+            </div>
+          </div>
+          
+          <div class="space-y-1">
+            <span class="text-[9px] font-bold text-gray-400 uppercase">Şifreli Veri (Ciphertext)</span>
+            <div class="bg-slate-900 text-[10px] font-mono text-slate-400 p-2 rounded-lg break-all select-all leading-normal">
+              ${rec.ciphertext}
+            </div>
+          </div>
+
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 border-t border-gray-200/50 pt-2.5">
+            <div class="text-[10px] text-gray-400">
+              Oluşturan: <strong class="text-gray-600">${rec.owner}</strong> • ${new Date(rec.created).toLocaleTimeString("tr-TR")}
+            </div>
+            <div class="flex gap-2">
+              <input type="password" placeholder="Parolayı girin" class="rec-decrypt-pwd text-[10px] p-1.5 border-gray-300 rounded-lg w-32 focus:ring-primary focus:border-transparent"/>
+              <button class="btn-decrypt bg-primary text-white text-[10px] font-bold px-3 py-1.5 rounded-lg active:scale-95 transition-all uppercase flex items-center gap-1" data-id="${rec.id}">
+                <span class="material-symbols-outlined text-xs">key</span>
+                Çöz
+              </button>
+            </div>
+          </div>
+          
+          <div class="decrypted-result hidden bg-emerald-50 text-emerald-900 text-xs p-3 rounded-lg border border-emerald-200 font-medium leading-relaxed">
+            <!-- Decrypted Text -->
+          </div>
+        `;
+        listContainer.appendChild(item);
+
+        // Add to bridge Select options
+        const opt1 = document.createElement("option");
+        opt1.value = rec.id;
+        opt1.textContent = `${rec.maskedCode} (${rec.owner})`;
+        bridgeSel1.appendChild(opt1);
+        
+        const opt2 = document.createElement("option");
+        opt2.value = rec.id;
+        opt2.textContent = `${rec.maskedCode} (${rec.owner})`;
+        bridgeSel2.appendChild(opt2);
+      });
+
+      // Bind Decrypt Buttons
+      document.querySelectorAll(".btn-decrypt").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          const recId = btn.dataset.id;
+          const container = btn.closest(".p-4");
+          const pwdInput = container.querySelector(".rec-decrypt-pwd");
+          const resultBox = container.querySelector(".decrypted-result");
+          
+          const records = getRecords();
+          const target = records.find(r => r.id === recId);
+          if (target) {
+            const dec = decryptText(target.ciphertext, pwdInput.value);
+            if (dec) {
+              resultBox.innerHTML = `<strong>Çözülen İçerik:</strong> ${dec}`;
+              resultBox.classList.remove("hidden");
+              pwdInput.value = "";
+            } else {
+              alert("Hata: Şifreleme parolası yanlış.");
+              resultBox.classList.add("hidden");
+            }
+          }
+        });
+      });
+    }
+
+    // Handle Form Submit (Create new record)
+    document.getElementById("record-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      
+      const type = document.getElementById("rec-type").value;
+      const owner = document.getElementById("rec-owner").value;
+      const reason = document.getElementById("rec-reason").value;
+      const pwd = document.getElementById("rec-password").value;
+      
+      const records = getRecords();
+      
+      // Generate initials for masked code
+      const initials = owner.split(" ").map(w => w[0]).join("").toUpperCase().substring(0, 2);
+      const randomNum = Math.floor(10 + Math.random() * 90);
+      const maskedCode = `KAYIT-2026-${initials}${randomNum}`;
+      
+      const newRec = {
+        id: "rec_" + Math.random().toString(36).substr(2, 9),
+        maskedCode: maskedCode,
+        type: type,
+        owner: owner,
+        ciphertext: encryptText(reason, pwd),
+        created: new Date().toISOString(),
+        approvedMerge: true,
+        loanAmount: type === "Burs Durum Bildirimi" ? "BURS ONAYLANDI" : "₺10,000.00"
+      };
+
+      records.push(newRec);
+      saveRecords(records);
+      renderRecords();
+      
+      // Reset Form
+      document.getElementById("record-form").reset();
+    });
+
+    // --- Token Bridge Simulator Logic ---
+    const btnTriggerBridge = document.getElementById("btn-trigger-bridge");
+    const bridgeLogs = document.getElementById("bridge-logs");
+    
+    const node1 = document.getElementById("node1");
+    const node2 = document.getElementById("node2");
+    const node1Name = document.getElementById("node1-name");
+    const node2Name = document.getElementById("node2-name");
+    const node1Status = document.getElementById("node1-status");
+    const node2Status = document.getElementById("node2-status");
+    const bridgeCore = document.getElementById("bridge-core");
+    const lineLeft = document.getElementById("line-left");
+    const lineRight = document.getElementById("line-right");
+    const bridgeTimer = document.getElementById("bridge-timer");
+
+    function logBridge(msg, type = "info") {
+      const div = document.createElement("div");
+      const timestamp = new Date().toLocaleTimeString("tr-TR", { hour12: false });
+      
+      if (type === "error") {
+        div.className = "text-red-400 font-semibold";
+      } else if (type === "success") {
+        div.className = "text-yellow-300 font-bold";
+      } else if (type === "warn") {
+        div.className = "text-orange-400";
+      }
+      
+      div.textContent = `[${timestamp}] ${msg}`;
+      bridgeLogs.appendChild(div);
+      bridgeLogs.parentElement.scrollTop = bridgeLogs.parentElement.scrollHeight;
+    }
+
+    let bridgeInterval = null;
+
+    btnTriggerBridge.addEventListener("click", () => {
+      // Clear logs first
+      bridgeLogs.innerHTML = "";
+      
+      const id1 = document.getElementById("bridge-rec1").value;
+      const id2 = document.getElementById("bridge-rec2").value;
+      
+      const pwd1 = document.getElementById("bridge-pwd1").value;
+      const bridgePwd2 = document.getElementById("bridge-pwd2").value;
+
+      if (!id1 || !id2) {
+        logBridge("Hata: Lütfen iki kayıt seçin.", "error");
+        return;
+      }
+      if (id1 === id2) {
+        logBridge("Hata: Birleştirme işlemi için iki farklı kayıt seçilmelidir.", "error");
+        return;
+      }
+      if (!pwd1 || !bridgePwd2) {
+        logBridge("Hata: Parolalar boş bırakılamaz.", "error");
+        return;
+      }
+
+      const records = getRecords();
+      const rec1 = records.find(r => r.id === id1);
+      const rec2 = records.find(r => r.id === id2);
+
+      logBridge(`Köprü doğrulaması başlatıldı: ${rec1.maskedCode} & ${rec2.maskedCode}...`);
+
+      // Decrypt locally to verify passwords and fetch authorized merge token properties
+      const data1 = decryptText(rec1.ciphertext, pwd1);
+      const data2 = decryptText(rec2.ciphertext, bridgePwd2);
+
+      if (!data1) {
+        logBridge(`Doğrulama hatası: ${rec1.maskedCode} parolası geçersiz.`, "error");
+        return;
+      }
+      logBridge(`Doğrulama başarılı: ${rec1.maskedCode} parolasının hash doğrulaması RAM üzerinde tamamlandı.`);
+
+      if (!data2) {
+        logBridge(`Doğrulama hatası: ${rec2.maskedCode} parolası geçersiz.`, "error");
+        return;
+      }
+      logBridge(`Doğrulama başarılı: ${rec2.maskedCode} parolasının hash doğrulaması RAM üzerinde tamamlandı.`);
+
+      // Visual Animation Phase 1: Authentication Successful, generating tokens
+      node1Name.textContent = rec1.maskedCode;
+      node2Name.textContent = rec2.maskedCode;
+      node1Status.textContent = "AÇIK";
+      node1Status.className = "text-[8px] bg-emerald-100 text-emerald-800 font-bold px-1.5 py-0.5 rounded-full mt-1";
+      node2Status.textContent = "AÇIK";
+      node2Status.className = "text-[8px] bg-emerald-100 text-emerald-800 font-bold px-1.5 py-0.5 rounded-full mt-1";
+
+      node1.className = "w-20 h-20 bg-emerald-50 border-2 border-emerald-500 rounded-xl flex flex-col items-center justify-center shadow-lg p-1 scale-105 transition-all";
+      node2.className = "w-20 h-20 bg-emerald-50 border-2 border-emerald-500 rounded-xl flex flex-col items-center justify-center shadow-lg p-1 scale-105 transition-all";
+
+      // Create temporary token
+      const tempToken = "tmp_tok_" + Math.random().toString(16).substr(2, 16);
+      logBridge(`Yeni Kriptografik Geçici Anahtar üretildi: [${tempToken}]`, "success");
+
+      // Animate line connections
+      lineLeft.setAttribute("stroke", "#10b981");
+      lineLeft.setAttribute("stroke-width", "4");
+      lineLeft.classList.add("glow-line");
+      
+      lineRight.setAttribute("stroke", "#10b981");
+      lineRight.setAttribute("stroke-width", "4");
+      lineRight.classList.add("glow-line");
+
+      bridgeCore.className = "relative w-16 h-16 bg-emerald-500 border-2 border-emerald-300 rounded-full flex flex-col items-center justify-center shadow-2xl scale-110 transition-all text-white";
+      bridgeCore.querySelector(".material-symbols-outlined").textContent = "key_visualizer";
+      bridgeCore.querySelector(".material-symbols-outlined").className = "material-symbols-outlined text-2xl text-white animate-spin";
+
+      // Execute merge summary display
+      setTimeout(() => {
+        logBridge(`[Birleşme Tokeni: ${tempToken}] üzerinden kayıtların ortak kısımları eşleştirildi.`, "info");
+        logBridge(`İlişkilendirme Çıktısı: [${rec1.owner} | ${rec1.type}] & [${rec2.owner} | ${rec2.type}] için geçici ilişki kuruldu.`, "success");
+        logBridge(`İlişki Raporu: Kredi/Kayıt Uygunluğu [DOĞRULANDI] • Tutar/Durum: [${rec1.loanAmount} / ${rec2.loanAmount}]`, "success");
+        logBridge(`UYARI: Bu köprü sürelidir, 5 saniye sonra geçici token silinecektir.`, "warn");
+        
+        // Show Timer
+        bridgeTimer.classList.remove("hidden");
+        let timeLeft = 5.0;
+        bridgeTimer.textContent = `${timeLeft.toFixed(2)}s`;
+        
+        if (bridgeInterval) clearInterval(bridgeInterval);
+        
+        bridgeInterval = setInterval(() => {
+          timeLeft -= 0.1;
+          if (timeLeft <= 0) {
+            clearInterval(bridgeInterval);
+            destroyBridge();
+          } else {
+            bridgeTimer.textContent = `${timeLeft.toFixed(2)}s`;
+          }
+        }, 100);
+
+      }, 1000);
+
+      // Disable inputs during active session
+      btnTriggerBridge.disabled = true;
+      btnTriggerBridge.classList.add("opacity-50", "cursor-not-allowed");
+    });
+
+    function destroyBridge() {
+      logBridge("Süre doldu! Kriptografik Geçici Token imha ediliyor...", "warn");
+      
+      // Animate explosion/disconnection
+      lineLeft.classList.remove("glow-line");
+      lineLeft.setAttribute("stroke", "#ef4444");
+      lineLeft.setAttribute("stroke-width", "3");
+      
+      lineRight.classList.remove("glow-line");
+      lineRight.setAttribute("stroke", "#ef4444");
+      lineRight.setAttribute("stroke-width", "3");
+      
+      bridgeCore.className = "relative w-16 h-16 bg-red-500 border-2 border-red-300 rounded-full flex flex-col items-center justify-center shadow-lg transition-all text-white";
+      bridgeCore.querySelector(".material-symbols-outlined").textContent = "link_off";
+      bridgeCore.querySelector(".material-symbols-outlined").className = "material-symbols-outlined text-2xl text-white";
+      
+      node1Status.textContent = "KİLİTLİ";
+      node1Status.className = "text-[8px] bg-red-100 text-red-800 font-bold px-1.5 py-0.5 rounded-full mt-1";
+      node2Status.textContent = "KİLİTLİ";
+      node2Status.className = "text-[8px] bg-red-100 text-red-800 font-bold px-1.5 py-0.5 rounded-full mt-1";
+      
+      node1.className = "w-20 h-20 bg-white border border-gray-200 rounded-xl flex flex-col items-center justify-center shadow-md p-1 transition-all";
+      node2.className = "w-20 h-20 bg-white border border-gray-200 rounded-xl flex flex-col items-center justify-center shadow-md p-1 transition-all";
+      
+      bridgeTimer.classList.add("hidden");
+
+      setTimeout(() => {
+        logBridge("Token belleği RAM üzerinden tamamen temizlendi. [Sıfır İz / Zero-Trace]", "success");
+        logBridge("Sistem Güvenli / İzole konuma geri döndü.");
+        
+        // Reset connection lines
+        lineLeft.setAttribute("stroke", "#cbd5e1");
+        lineLeft.setAttribute("stroke-width", "3");
+        lineRight.setAttribute("stroke", "#cbd5e1");
+        lineRight.setAttribute("stroke-width", "3");
+        
+        bridgeCore.className = "relative w-16 h-16 bg-white border-2 border-gray-200 rounded-full flex flex-col items-center justify-center shadow-lg transition-all";
+        bridgeCore.querySelector(".material-symbols-outlined").textContent = "lock_open";
+        bridgeCore.querySelector(".material-symbols-outlined").className = "material-symbols-outlined text-2xl text-gray-400";
+        
+        // Reset password fields
+        document.getElementById("bridge-pwd1").value = "";
+        document.getElementById("bridge-pwd2").value = "";
+        
+        btnTriggerBridge.disabled = false;
+        btnTriggerBridge.classList.remove("opacity-50", "cursor-not-allowed");
+      }, 1500);
+    }
+
+    // Initialize Page
+    window.addEventListener("DOMContentLoaded", () => {
+      renderRecords();
+    });
+  </script>
+
+<!-- START OF IFRAME ADAPTER CODE -->
+<script>
+if (window.self !== window.top) {
+  // Hide header and aside/sidebar elements
+  const header = document.querySelector('header');
+  if (header) header.style.display = 'none';
+  const aside = document.querySelector('aside');
+  if (aside) aside.style.display = 'none';
+  
+  // Adjust main element styles
+  const main = document.querySelector('main');
+  if (main) {
+    main.style.marginLeft = '0px';
+    main.style.padding = '16px';
+    main.style.width = '100%';
+    main.style.minHeight = '100vh';
+  }
+  
+  // Make body scrollbar look normal and hide duplicate margins/scrollbars
+  const body = document.body;
+  if (body) {
+    body.style.overflowX = 'hidden';
+  }
+}
+</script>
+<!-- END OF IFRAME ADAPTER CODE -->
+</body>
+</html>

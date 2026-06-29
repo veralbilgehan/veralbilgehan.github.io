@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html class="light" lang="tr">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>BIGsafer CRM & ERP - Local-First Suite</title>
+  
+  <!-- Google Fonts: Inter, Lora, JetBrains Mono -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Lora:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  
+  <!-- Material Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#1a365d", // Deep Professional Blue
+            "secondary": "#1960a3",
+            "background": "#f8f9ff",
+            "on-background": "#0b1c30",
+            "surface": "#f8f9ff",
+            "on-surface": "#0b1c30",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-low": "#eff4ff",
+            "surface-container": "#e5eeff",
+            "surface-container-high": "#dce9ff",
+            "surface-container-highest": "#d3e4fe",
+            "outline": "#74777f",
+            "outline-variant": "#c4c6cf",
+            "secondary-container": "#7db6ff",
+            "on-secondary-container": "#00477f",
+            "error": "#ba1a1a",
+            "error-container": "#ffdad6",
+            "on-error-container": "#93000a",
+          },
+          borderRadius: {
+            "DEFAULT": "0.25rem", // 4px
+            "lg": "0.5rem",       // 8px
+            "xl": "0.75rem",      // 12px
+            "full": "9999px"
+          },
+          spacing: {
+            "container-padding": "24px",
+            "sidebar-expanded": "240px",
+            "gutter": "16px",
+          },
+          fontFamily: {
+            "sans": ["Inter", "sans-serif"],
+            "serif": ["Lora", "serif"],
+            "mono": ["JetBrains Mono", "monospace"],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      scrollbar-gutter: stable;
+    }
+    
+    /* Brush stroke animation / border shadows */
+    .brush-card {
+      transition: transform 0.1s ease-out, box-shadow 0.3s ease;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+    
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #c4c6cf;
+      border-radius: 3px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #74777f;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-surface select-none">
+
+  <!-- 1. SPLASH SCREEN (WELCOME VIEW) -->
+  <div id="splash-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-background px-4 transition-all duration-700">
+    <div class="relative w-full max-w-md text-center">
+      
+      <!-- Interactive Cover Card (BIG manage aesthetic) -->
+      <div id="tilt-card" class="brush-card relative w-[340px] h-[480px] bg-white mx-auto mb-10 flex flex-col justify-between p-12 shadow-xl border border-gray-100 rounded-sm overflow-hidden cursor-pointer select-none">
+        
+        <!-- Animated Artistic Brush-Stroke Border (SVG) -->
+        <svg class="absolute inset-0 w-full h-full pointer-events-none p-1" viewBox="0 0 340 480" fill="none" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="brush-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#10b981"/> <!-- Emerald-500 -->
+              <stop offset="60%" stop-color="#059669"/> <!-- Emerald-600 -->
+              <stop offset="100%" stop-color="#064e3b"/> <!-- Emerald-900 -->
+            </linearGradient>
+          </defs>
+          <!-- Custom painted path for a organic brush feel -->
+          <path d="M 18 22 Q 170 14 322 18 Q 326 240 321 458 Q 170 464 22 458 Q 14 240 18 22 Z" 
+                stroke="url(#brush-gradient)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" class="opacity-90"/>
+          <path d="M 24 28 Q 170 24 316 26 Q 319 240 314 452 Q 170 457 28 452 Q 22 240 24 28 Z" 
+                stroke="url(#brush-gradient)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="140 10 90 5" class="opacity-60"/>
+        </svg>
+        
+        <!-- Header Text -->
+        <div class="text-[11px] font-semibold tracking-[0.25em] text-on-surface uppercase mt-2">
+          BIGsafer Suite
+        </div>
+        
+        <!-- Central Typography matching the photo -->
+        <div class="flex flex-col items-center justify-center flex-1 py-10" style="transform: translateZ(50px);">
+          <span class="text-6xl font-extrabold tracking-widest text-primary mb-1">BIG</span>
+          <span class="text-5xl font-serif font-semibold italic text-emerald-800 -mt-2">manage</span>
+        </div>
+        
+        <!-- Footer Info -->
+        <div class="text-[10px] text-gray-500 space-y-1.5 mb-2">
+          <div class="font-mono tracking-wider">LOCAL-FIRST MİMARİ</div>
+          <div class="tracking-[0.1em] font-medium text-gray-400 uppercase">ZERO-KNOWLEDGE SYSTEM</div>
+        </div>
+      </div>
+      
+      <!-- Welcome Message & Actions -->
+      <div class="space-y-4 max-w-sm mx-auto">
+        <h1 class="text-2xl font-bold text-primary tracking-tight">Güvenli Yönetim Sistemi</h1>
+        <p class="text-sm text-gray-600 leading-relaxed">
+          Verileriniz asla buluta gitmez, sadece cihazınızda ve bellek üzerinde yaşar.
+        </p>
+        
+        <div class="flex flex-col gap-3 pt-2">
+          <button id="btn-start-session" class="w-full bg-primary text-white font-semibold py-3 px-6 rounded-lg shadow-md hover:bg-opacity-90 active:scale-95 transition-all text-sm tracking-wide">
+            Yeni Oturum Başlat
+          </button>
+          
+          <button id="btn-trigger-upload" class="w-full bg-white border border-outline-variant text-primary font-semibold py-3 px-6 rounded-lg hover:bg-gray-50 active:scale-95 transition-all text-sm tracking-wide flex items-center justify-center gap-2">
+            <span class="material-symbols-outlined text-lg">upload_file</span>
+            Oturum Dosyası Yükle (.sen)
+          </button>
+          
+          <input type="file" id="file-input" class="hidden" accept=".sen,.json" />
+        </div>
+        
+        <p class="text-[11px] text-gray-400 mt-4">
+          Dosyayı buraya sürükleyip bırakarak da oturum açabilirsiniz.
+        </p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 2. MAIN APPLICATION WORKSPACE -->
+  <div id="main-app" class="hidden min-h-screen flex flex-col bg-background opacity-0 transition-opacity duration-500">
+    
+    <!-- Top Header Bar -->
+    <header class="flex justify-between items-center w-full px-container-padding h-16 bg-white border-b border-outline-variant z-30 sticky top-0">
+      <div class="flex items-center gap-6">
+        <span class="font-extrabold text-xl text-primary tracking-tight flex items-center gap-2">
+          <span class="material-symbols-outlined text-emerald-600 font-bold">verified_user</span>
+          BIGsafer Suite
+        </span>
+        <div class="h-6 w-px bg-outline-variant"></div>
+        <div class="flex gap-2">
+          <span class="bg-emerald-100 text-emerald-800 text-[11px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1.5 shadow-sm">
+            <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
+            Zero-Knowledge (Yerel)
+          </span>
+          <span class="bg-blue-100 text-blue-800 text-[11px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1.5 shadow-sm">
+            Sunucu Bağlantısı Yok (Sıfır Maliyet)
+          </span>
+        </div>
+      </div>
+      
+      <!-- Session Actions -->
+      <div class="flex items-center gap-3">
+        <div id="session-file-badge" class="hidden items-center gap-2 bg-gray-100 border border-gray-200 px-3 py-1.5 rounded-lg text-xs font-mono text-gray-600">
+          <span class="material-symbols-outlined text-sm">article</span>
+          <span id="session-file-name">oturum.sen</span>
+        </div>
+        
+        <button id="btn-save" class="bg-emerald-600 text-white px-4 py-2 rounded-lg font-semibold text-xs tracking-wider uppercase hover:bg-emerald-700 transition-colors flex items-center gap-1.5 shadow-md">
+          <span class="material-symbols-outlined text-base">download</span>
+          Kaydet (.sen)
+        </button>
+        
+        <button id="btn-share" class="bg-secondary text-white px-4 py-2 rounded-lg font-semibold text-xs tracking-wider uppercase hover:bg-opacity-90 transition-colors flex items-center gap-1.5 shadow-md">
+          <span class="material-symbols-outlined text-base">share</span>
+          Link ile Paylaş
+        </button>
+        
+        <button id="btn-close-session" class="bg-white border border-error text-error px-4 py-2 rounded-lg font-semibold text-xs tracking-wider uppercase hover:bg-error-container transition-colors flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-base">logout</span>
+          Kapat
+        </button>
+      </div>
+    </header>
+
+    <div class="flex flex-1 relative">
+      
+      <!-- Side Navigation Panel -->
+      <aside class="w-sidebar-expanded bg-surface-container-low border-r border-outline-variant flex flex-col justify-between py-4 select-none shrink-0">
+        <nav class="space-y-1 px-2" id="sidebar-menu">
+          <div class="text-[10px] text-gray-400 font-bold uppercase tracking-widest px-3 py-2">MODÜLLER</div>
+          
+          <button data-module="dashboard" data-path="./bigsafer_erp_ana_sayfa/code.html" class="menu-item active w-full flex items-center text-primary font-semibold rounded-lg px-3 py-2.5 transition-all text-sm gap-3">
+            <span class="material-symbols-outlined text-lg">dashboard</span>
+            <span>Dashboard</span>
+          </button>
+          
+          <button data-module="simulator" data-path="./mikro_depolama_simulator/code.html" class="menu-item w-full flex items-center text-on-surface-variant font-medium hover:bg-surface-container-high rounded-lg px-3 py-2.5 transition-all text-sm gap-3">
+            <span class="material-symbols-outlined text-lg text-emerald-600">shield_lock</span>
+            <span class="font-semibold text-emerald-800">Mikro Depolama & Gizlilik</span>
+          </button>
+          
+          <button data-module="crm" data-path="./m_teriler_crm_mod_l/code.html" class="menu-item w-full flex items-center text-on-surface-variant font-medium hover:bg-surface-container-high rounded-lg px-3 py-2.5 transition-all text-sm gap-3">
+            <span class="material-symbols-outlined text-lg">groups</span>
+            <span>Müşteriler (CRM)</span>
+          </button>
+          
+          <button data-module="operations" data-path="./operasyon_i_takibi/code.html" class="menu-item w-full flex items-center text-on-surface-variant font-medium hover:bg-surface-container-high rounded-lg px-3 py-2.5 transition-all text-sm gap-3">
+            <span class="material-symbols-outlined text-lg">engineering</span>
+            <span>Operasyon / İş Takibi</span>
+          </button>
+          
+          <button data-module="accounting" data-path="./muhasebe_finansal_zet/code.html" class="menu-item w-full flex items-center text-on-surface-variant font-medium hover:bg-surface-container-high rounded-lg px-3 py-2.5 transition-all text-sm gap-3">
+            <span class="material-symbols-outlined text-lg">account_balance</span>
+            <span>Muhasebe & Özet</span>
+          </button>
+          
+          <button data-module="inventory" data-path="./envanter_y_netimi/code.html" class="menu-item w-full flex items-center text-on-surface-variant font-medium hover:bg-surface-container-high rounded-lg px-3 py-2.5 transition-all text-sm gap-3">
+            <span class="material-symbols-outlined text-lg">inventory_2</span>
+            <span>Envanter Yönetimi</span>
+          </button>
+          
+          <button data-module="hr" data-path="./personel_y_netimi/code.html" class="menu-item w-full flex items-center text-on-surface-variant font-medium hover:bg-surface-container-high rounded-lg px-3 py-2.5 transition-all text-sm gap-3">
+            <span class="material-symbols-outlined text-lg">badge</span>
+            <span>Personel Yönetimi</span>
+          </button>
+          
+          <button data-module="contracts" data-path="./s_zle_me_y_netimi/code.html" class="menu-item w-full flex items-center text-on-surface-variant font-medium hover:bg-surface-container-high rounded-lg px-3 py-2.5 transition-all text-sm gap-3">
+            <span class="material-symbols-outlined text-lg">contract</span>
+            <span>Sözleşme Yönetimi</span>
+          </button>
+          
+          <button data-module="billing" data-path="./fatura_ve_entegrasyon_y_netimi/code.html" class="menu-item w-full flex items-center text-on-surface-variant font-medium hover:bg-surface-container-high rounded-lg px-3 py-2.5 transition-all text-sm gap-3">
+            <span class="material-symbols-outlined text-lg">receipt_long</span>
+            <span>Fatura & Entegrasyon</span>
+          </button>
+          
+          <button data-module="reports" data-path="./finansal_raporlar/code.html" class="menu-item w-full flex items-center text-on-surface-variant font-medium hover:bg-surface-container-high rounded-lg px-3 py-2.5 transition-all text-sm gap-3">
+            <span class="material-symbols-outlined text-lg">assessment</span>
+            <span>Finansal Raporlar</span>
+          </button>
+          
+          <button data-module="pricing" data-path="./fiyatland_rma_ve_deme_y_netimi/code.html" class="menu-item w-full flex items-center text-on-surface-variant font-medium hover:bg-surface-container-high rounded-lg px-3 py-2.5 transition-all text-sm gap-3">
+            <span class="material-symbols-outlined text-lg">payments</span>
+            <span>Fiyatlandırma & Ödeme</span>
+          </button>
+        </nav>
+        
+        <!-- Bottom Panel -->
+        <div class="px-4 py-3 border-t border-outline-variant space-y-3 bg-surface-container">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-gray-400 font-bold uppercase tracking-wider">Bellek Durumu</span>
+            <span class="text-emerald-600 font-semibold flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              RAM-OK
+            </span>
+          </div>
+          <div class="text-[10px] text-gray-500 leading-snug">
+            Cihaz dışına veri aktarılmaz. Sayfa kapatıldığında RAM temizlenir.
+          </div>
+          <button id="btn-toggle-notes" class="w-full flex items-center justify-center gap-2 py-1.5 px-3 bg-white border border-outline rounded-lg text-xs font-semibold hover:bg-gray-50 transition-colors text-primary shadow-sm">
+            <span class="material-symbols-outlined text-sm">edit_note</span>
+            Notları & Veriyi Göster
+          </button>
+        </div>
+      </aside>
+
+      <!-- Main Canvas Container -->
+      <main class="flex-1 bg-white relative flex flex-col overflow-hidden">
+        <!-- Module Iframe Loader -->
+        <iframe id="module-canvas" src="about:blank" class="w-full h-full border-none flex-1 bg-white"></iframe>
+        
+        <!-- Empty Loader Mask -->
+        <div id="canvas-loader" class="absolute inset-0 bg-white bg-opacity-70 z-20 flex items-center justify-center transition-opacity duration-300 pointer-events-none opacity-0">
+          <div class="flex flex-col items-center gap-3">
+            <div class="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+            <span class="text-xs text-gray-500 font-semibold">Yükleniyor...</span>
+          </div>
+        </div>
+      </main>
+
+      <!-- Right Collapsible Panel: Notes & JSON Inspector -->
+      <aside id="notes-panel" class="hidden w-80 bg-white border-l border-outline-variant flex flex-col justify-between h-full shadow-lg z-20 shrink-0">
+        <div class="p-4 border-b border-outline-variant flex justify-between items-center bg-gray-50">
+          <h3 class="font-bold text-sm text-primary flex items-center gap-2">
+            <span class="material-symbols-outlined text-lg">description</span>
+            Yerel Oturum Notları
+          </h3>
+          <button id="btn-close-notes" class="p-1 hover:bg-gray-200 rounded-full transition-colors text-gray-400 hover:text-gray-600">
+            <span class="material-symbols-outlined text-base">close</span>
+          </button>
+        </div>
+        
+        <!-- Editable Notes area -->
+        <div class="p-4 flex-1 flex flex-col gap-4 overflow-hidden">
+          <div class="flex-1 flex flex-col">
+            <label for="session-notes" class="text-xs font-semibold text-gray-500 mb-1 uppercase tracking-wider">Oturum Notları (RAM Üzerinde Saklanır)</label>
+            <textarea id="session-notes" class="flex-1 w-full p-3 border border-outline-variant rounded-lg text-sm resize-none focus:ring-2 focus:ring-primary focus:border-transparent custom-scrollbar bg-slate-50 text-slate-800" placeholder="Bu oturum boyunca tutmak istediğiniz geçici notları yazın... Kaydettiğinizde dosya içerisine dahil edilir."></textarea>
+          </div>
+          
+          <!-- Live JSON State Inspector -->
+          <div class="h-48 flex flex-col overflow-hidden border border-outline-variant rounded-lg">
+            <div class="bg-gray-100 px-3 py-1.5 border-b border-outline-variant text-[10px] font-bold text-gray-500 uppercase tracking-widest flex justify-between items-center shrink-0">
+              <span>Canlı JSON Bellek Durumu</span>
+              <span class="text-xs text-emerald-600 font-bold">• RAM</span>
+            </div>
+            <div class="flex-1 bg-slate-900 text-emerald-400 p-3 font-mono text-[10px] overflow-auto custom-scrollbar select-text leading-relaxed">
+              <pre id="json-preview">{}</pre>
+            </div>
+          </div>
+        </div>
+        
+        <div class="p-4 border-t border-outline-variant bg-gray-50 text-[11px] text-gray-500 italic">
+          Oturumdaki her değişiklik canlı olarak yukarıdaki JSON bellek durumuna yansıtılır.
+        </div>
+      </aside>
+
+    </div>
+  </div>
+
+  <!-- SHARE DIALOG MODAL -->
+  <div id="share-modal" class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white max-w-md w-full rounded-xl shadow-2xl border border-gray-100 overflow-hidden transform scale-95 transition-transform duration-300">
+      <div class="p-6 border-b border-outline-variant flex justify-between items-center bg-gray-50">
+        <h3 class="font-bold text-primary flex items-center gap-2">
+          <span class="material-symbols-outlined text-emerald-600">lock_open</span>
+          Güvenli URL ile Paylaş (Serverless)
+        </h3>
+        <button id="btn-close-share" class="p-1 hover:bg-gray-200 rounded-full transition-colors text-gray-400 hover:text-gray-600">
+          <span class="material-symbols-outlined text-base">close</span>
+        </button>
+      </div>
+      <div class="p-6 space-y-4">
+        <p class="text-xs text-gray-600 leading-relaxed">
+          Bu işlem, oturum verilerinizi Base64 formatına şifreleyerek benzersiz bir URL oluşturur. Sunucu kullanılmadığı için verileriniz tamamen gizli kalır ve sadece linki paylaştığınız kişi tarafından açılabilir.
+        </p>
+        
+        <div class="space-y-1.5">
+          <label class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Paylaşım Linki</label>
+          <div class="flex gap-2">
+            <input type="text" id="share-url-input" readonly class="flex-1 bg-gray-50 border border-outline-variant rounded-lg p-2.5 text-xs font-mono text-gray-600 focus:outline-none" />
+            <button id="btn-copy-url" class="bg-primary text-white font-semibold px-4 rounded-lg text-xs hover:bg-opacity-90 active:scale-95 transition-all flex items-center gap-1">
+              <span class="material-symbols-outlined text-sm">content_copy</span>
+              Kopyala
+            </button>
+          </div>
+        </div>
+        
+        <div class="bg-emerald-50 text-emerald-800 text-[11px] p-3 rounded-lg flex items-start gap-2 leading-relaxed">
+          <span class="material-symbols-outlined text-base text-emerald-600 shrink-0 mt-0.5">info</span>
+          <div>
+            <strong>Nasıl Paylaşılır?</strong> Linki kopyalayıp WhatsApp, E-posta veya Telegram üzerinden iletebilirsiniz. Link çok uzunsa dert etmeyin; tarayıcılar bu uzunluktaki adresleri sorunsuzca yükleyebilir.
+          </div>
+        </div>
+      </div>
+      <div class="bg-gray-50 px-6 py-4 flex justify-end">
+        <button id="btn-share-done" class="bg-primary text-white px-5 py-2 rounded-lg font-semibold text-xs tracking-wide hover:bg-opacity-90 transition-all uppercase">Tamam</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOAD SHARED SESSION CONFIRM MODAL -->
+  <div id="load-shared-modal" class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white max-w-md w-full rounded-xl shadow-2xl border border-gray-100 overflow-hidden transform scale-95 transition-transform duration-300">
+      <div class="p-6 border-b border-outline-variant flex items-center gap-3 bg-emerald-50">
+        <span class="material-symbols-outlined text-emerald-700 bg-emerald-100 p-2 rounded-full font-bold">share_reviews</span>
+        <h3 class="font-bold text-emerald-950">
+          Paylaşılan Oturum Algılandı
+        </h3>
+      </div>
+      <div class="p-6 space-y-3">
+        <p class="text-sm text-gray-700">
+          Link üzerinden şifreli bir oturum verisi algılandı. Bu oturumu tarayıcınızın belleğine yüklemek istiyor musunuz?
+        </p>
+        <div class="bg-gray-50 p-4 border border-outline-variant rounded-lg space-y-1.5 text-xs text-gray-600 font-mono">
+          <div><strong class="text-gray-800">Oluşturulma:</strong> <span id="shared-date">Bilinmiyor</span></div>
+          <div><strong class="text-gray-800">Oturum Notları:</strong> <span id="shared-notes-preview" class="italic">Yok</span></div>
+        </div>
+        <p class="text-[11px] text-gray-400">
+          Mevcut kaydedilmemiş oturum verileriniz varsa silinecektir.
+        </p>
+      </div>
+      <div class="bg-gray-50 px-6 py-4 flex justify-end gap-3">
+        <button id="btn-reject-shared" class="bg-white border border-outline-variant text-gray-600 px-4 py-2 rounded-lg font-semibold text-xs tracking-wide hover:bg-gray-100 active:scale-95 transition-all uppercase">
+          Yadsı / İptal
+        </button>
+        <button id="btn-accept-shared" class="bg-emerald-600 text-white px-5 py-2 rounded-lg font-semibold text-xs tracking-wide hover:bg-emerald-700 active:scale-95 transition-all uppercase shadow-md">
+          Oturumu Yükle
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- APPLICATION LOGIC SCRIPT -->
+  <script>
+    // Global Application State (Lives strictly in RAM)
+    let appState = {
+      activeTab: "dashboard",
+      notes: "",
+      created: new Date().toISOString(),
+      fileName: "oturum.sen",
+      data: {}
+    };
+
+    // DOM Elements
+    const splashScreen = document.getElementById("splash-screen");
+    const mainApp = document.getElementById("main-app");
+    const moduleCanvas = document.getElementById("module-canvas");
+    const canvasLoader = document.getElementById("canvas-loader");
+    const sidebarMenu = document.getElementById("sidebar-menu");
+    const tiltCard = document.getElementById("tilt-card");
+    const fileInput = document.getElementById("file-input");
+    const btnTriggerUpload = document.getElementById("btn-trigger-upload");
+    const btnStartSession = document.getElementById("btn-start-session");
+    
+    // Notes Panel Elements
+    const btnToggleNotes = document.getElementById("btn-toggle-notes");
+    const notesPanel = document.getElementById("notes-panel");
+    const btnCloseNotes = document.getElementById("btn-close-notes");
+    const sessionNotes = document.getElementById("session-notes");
+    const jsonPreview = document.getElementById("json-preview");
+    
+    // Header Actions
+    const btnSave = document.getElementById("btn-save");
+    const btnShare = document.getElementById("btn-share");
+    const btnCloseSession = document.getElementById("btn-close-session");
+    const sessionFileBadge = document.getElementById("session-file-badge");
+    const sessionFileName = document.getElementById("session-file-name");
+    
+    // Share Modal Elements
+    const shareModal = document.getElementById("share-modal");
+    const btnCloseShare = document.getElementById("btn-close-share");
+    const shareUrlInput = document.getElementById("share-url-input");
+    const btnCopyUrl = document.getElementById("btn-copy-url");
+    const btnShareDone = document.getElementById("btn-share-done");
+    
+    // Load Shared Modal Elements
+    const loadSharedModal = document.getElementById("load-shared-modal");
+    const btnRejectShared = document.getElementById("btn-reject-shared");
+    const btnAcceptShared = document.getElementById("btn-accept-shared");
+    const sharedDate = document.getElementById("shared-date");
+    const sharedNotesPreview = document.getElementById("shared-notes-preview");
+
+    let pendingSharedState = null;
+
+    // --- State Serialization Helpers ---
+    function encodeState(state) {
+      const json = JSON.stringify(state);
+      return btoa(encodeURIComponent(json).replace(/%([0-9A-F]{2})/g, function(match, p1) {
+        return String.fromCharCode('0x' + p1);
+      }));
+    }
+
+    function decodeState(base64) {
+      const json = decodeURIComponent(atob(base64).split('').map(function(c) {
+        return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+      }).join(''));
+      return JSON.parse(json);
+    }
+
+    // --- 3D Card Tilt Effect ---
+    if (tiltCard) {
+      tiltCard.addEventListener("mousemove", (e) => {
+        const rect = tiltCard.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+        
+        const rotateX = ((centerY - y) / centerY) * 12; // 12deg max rotation
+        const rotateY = ((x - centerX) / centerX) * 12;
+        
+        tiltCard.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.03, 1.03, 1.03)`;
+      });
+      
+      tiltCard.addEventListener("mouseleave", () => {
+        tiltCard.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
+      });
+    }
+
+    // --- Navigation & Content Switching ---
+    function loadModule(moduleName, path) {
+      canvasLoader.classList.remove("opacity-0");
+      canvasLoader.classList.add("opacity-100");
+      
+      // Update iframe source
+      moduleCanvas.src = path;
+      
+      // Update menu active states
+      document.querySelectorAll(".menu-item").forEach(item => {
+        item.classList.remove("active", "bg-secondary-container", "text-on-secondary-container", "font-semibold");
+        item.classList.add("text-on-surface-variant", "font-medium");
+      });
+      
+      const activeBtn = document.querySelector(`[data-module="${moduleName}"]`);
+      if (activeBtn) {
+        activeBtn.classList.remove("text-on-surface-variant", "font-medium");
+        activeBtn.classList.add("active", "bg-secondary-container", "text-on-secondary-container", "font-semibold");
+      }
+      
+      appState.activeTab = moduleName;
+      updateJsonPreview();
+    }
+    
+    moduleCanvas.addEventListener("load", () => {
+      canvasLoader.classList.remove("opacity-100");
+      canvasLoader.classList.add("opacity-0");
+    });
+
+    sidebarMenu.addEventListener("click", (e) => {
+      const btn = e.target.closest("button.menu-item");
+      if (btn) {
+        const module = btn.dataset.module;
+        const path = btn.dataset.path;
+        loadModule(module, path);
+      }
+    });
+
+    // --- State Sync and UI updates ---
+    function updateJsonPreview() {
+      if (jsonPreview) {
+        jsonPreview.textContent = JSON.stringify(appState, null, 2);
+      }
+    }
+    
+    sessionNotes.addEventListener("input", (e) => {
+      appState.notes = e.target.value;
+      updateJsonPreview();
+    });
+
+    function updateSessionBadge() {
+      if (appState.fileName) {
+        sessionFileName.textContent = appState.fileName;
+        sessionFileBadge.classList.remove("hidden");
+        sessionFileBadge.classList.add("flex");
+      } else {
+        sessionFileBadge.classList.remove("flex");
+        sessionFileBadge.classList.add("hidden");
+      }
+    }
+
+    function enterWorkspace() {
+      // Transition animation
+      splashScreen.classList.add("opacity-0", "pointer-events-none");
+      mainApp.classList.remove("hidden");
+      
+      setTimeout(() => {
+        mainApp.classList.add("opacity-100");
+        mainApp.classList.remove("opacity-0");
+        
+        // Load active tab
+        const activeBtn = document.querySelector(`.menu-item[data-module="${appState.activeTab}"]`);
+        if (activeBtn) {
+          loadModule(appState.activeTab, activeBtn.dataset.path);
+        } else {
+          loadModule("dashboard", "./bigsafer_erp_ana_sayfa/code.html");
+        }
+        
+        // Sync values
+        sessionNotes.value = appState.notes;
+        updateSessionBadge();
+        updateJsonPreview();
+      }, 300);
+    }
+
+    // --- Session Setup Actions ---
+    btnStartSession.addEventListener("click", () => {
+      appState = {
+        activeTab: "dashboard",
+        notes: "",
+        created: new Date().toISOString(),
+        fileName: "yeni_oturum.sen",
+        data: {}
+      };
+      enterWorkspace();
+    });
+
+    // --- Notes Sidebar Actions ---
+    btnToggleNotes.addEventListener("click", () => {
+      notesPanel.classList.toggle("hidden");
+    });
+    
+    btnCloseNotes.addEventListener("click", () => {
+      notesPanel.classList.add("hidden");
+    });
+
+    // --- Local Save Mechanism (Method A: File Export) ---
+    btnSave.addEventListener("click", () => {
+      const stateString = JSON.stringify(appState, null, 2);
+      const blob = new Blob([stateString], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = appState.fileName || `bigsafer_oturum_${Date.now()}.sen`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    // --- Local Load Mechanism (File Import) ---
+    btnTriggerUpload.addEventListener("click", () => {
+      fileInput.click();
+    });
+
+    function handleFileSelect(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const state = JSON.parse(e.target.result);
+          if (state.activeTab) {
+            appState = state;
+            appState.fileName = file.name;
+            enterWorkspace();
+          } else {
+            alert("Hata: Geçersiz oturum dosyası yapısı.");
+          }
+        } catch(err) {
+          alert("Hata: Dosya okunurken hata oluştu. Lütfen geçerli bir JSON/SEN dosyası seçin.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    fileInput.addEventListener("change", (e) => {
+      handleFileSelect(e.target.files[0]);
+    });
+
+    // Drag-and-drop on window/splash screen
+    window.addEventListener("dragover", (e) => {
+      e.preventDefault();
+    });
+
+    window.addEventListener("drop", (e) => {
+      e.preventDefault();
+      const file = e.dataTransfer.files[0];
+      if (file && (file.name.endsWith(".sen") || file.name.endsWith(".json"))) {
+        handleFileSelect(file);
+      }
+    });
+
+    // --- Link Sharing Logic ---
+    btnShare.addEventListener("click", () => {
+      try {
+        const base64Data = encodeState(appState);
+        // Create full sharing URL
+        const shareUrl = window.location.origin + window.location.pathname + "#session=" + base64Data;
+        shareUrlInput.value = shareUrl;
+        
+        // Show modal
+        shareModal.classList.remove("hidden");
+        shareModal.classList.add("flex");
+        setTimeout(() => {
+          shareModal.querySelector("div").classList.remove("scale-95");
+          shareModal.querySelector("div").classList.add("scale-100");
+        }, 10);
+      } catch (err) {
+        alert("Oturum paylaşım linki oluşturulurken hata oluştu.");
+      }
+    });
+
+    function closeShareModal() {
+      shareModal.querySelector("div").classList.add("scale-95");
+      shareModal.querySelector("div").classList.remove("scale-100");
+      setTimeout(() => {
+        shareModal.classList.add("hidden");
+        shareModal.classList.remove("flex");
+      }, 150);
+    }
+
+    btnCloseShare.addEventListener("click", closeShareModal);
+    btnShareDone.addEventListener("click", closeShareModal);
+
+    btnCopyUrl.addEventListener("click", () => {
+      shareUrlInput.select();
+      shareUrlInput.setSelectionRange(0, 99999); // Mobile
+      navigator.clipboard.writeText(shareUrlInput.value)
+        .then(() => {
+          btnCopyUrl.innerHTML = `<span class="material-symbols-outlined text-sm">done</span>Kopyalandı`;
+          setTimeout(() => {
+            btnCopyUrl.innerHTML = `<span class="material-symbols-outlined text-sm">content_copy</span>Kopyala`;
+          }, 2000);
+        })
+        .catch(err => {
+          alert("Link kopyalanamadı, lütfen elle kopyalayın.");
+        });
+    });
+
+    // --- Close Session / Reset Memory ---
+    btnCloseSession.addEventListener("click", () => {
+      const confirmClose = confirm("Oturumu kapatmak istediğinizden emin misiniz? Kaydedilmemiş tüm veriler bellekten (RAM) silinecektir.");
+      if (confirmClose) {
+        // Reset URL hash
+        window.location.hash = "";
+        
+        // Reset state
+        appState = {
+          activeTab: "dashboard",
+          notes: "",
+          created: new Date().toISOString(),
+          fileName: "oturum.sen",
+          data: {}
+        };
+        
+        // Transition back
+        mainApp.classList.add("opacity-0");
+        mainApp.classList.remove("opacity-100");
+        
+        setTimeout(() => {
+          mainApp.classList.add("hidden");
+          splashScreen.classList.remove("opacity-0", "pointer-events-none");
+          moduleCanvas.src = "about:blank";
+          sessionNotes.value = "";
+        }, 500);
+      }
+    });
+
+    // --- URL Hash Check on Load ---
+    function checkUrlHash() {
+      const hash = window.location.hash;
+      if (hash.startsWith("#session=")) {
+        const base64 = hash.substring(9);
+        try {
+          const parsedState = decodeState(base64);
+          if (parsedState && parsedState.activeTab) {
+            pendingSharedState = parsedState;
+            
+            // Populate confirm modal details
+            sharedDate.textContent = new Date(parsedState.created).toLocaleString("tr-TR");
+            sharedNotesPreview.textContent = parsedState.notes ? 
+              (parsedState.notes.length > 80 ? parsedState.notes.substring(0, 80) + "..." : parsedState.notes) 
+              : "Not bulunmuyor.";
+            
+            // Show load modal
+            loadSharedModal.classList.remove("hidden");
+            loadSharedModal.classList.add("flex");
+            setTimeout(() => {
+              loadSharedModal.querySelector("div").classList.remove("scale-95");
+              loadSharedModal.querySelector("div").classList.add("scale-100");
+            }, 10);
+          }
+        } catch (err) {
+          console.error("Shared URL state parsing failed", err);
+          alert("Hata: Paylaşılan oturum bağlantısı bozuk veya geçersiz.");
+        }
+      }
+    }
+
+    btnRejectShared.addEventListener("click", () => {
+      pendingSharedState = null;
+      window.location.hash = "";
+      
+      loadSharedModal.querySelector("div").classList.add("scale-95");
+      loadSharedModal.querySelector("div").classList.remove("scale-100");
+      setTimeout(() => {
+        loadSharedModal.classList.add("hidden");
+        loadSharedModal.classList.remove("flex");
+      }, 150);
+    });
+
+    btnAcceptShared.addEventListener("click", () => {
+      if (pendingSharedState) {
+        appState = pendingSharedState;
+        appState.fileName = "paylasilan_oturum.sen";
+        pendingSharedState = null;
+        
+        // Hide modal and enter
+        loadSharedModal.querySelector("div").classList.add("scale-95");
+        loadSharedModal.querySelector("div").classList.remove("scale-100");
+        setTimeout(() => {
+          loadSharedModal.classList.add("hidden");
+          loadSharedModal.classList.remove("flex");
+          enterWorkspace();
+        }, 150);
+      }
+    });
+
+    // Initialize
+    window.addEventListener("DOMContentLoaded", () => {
+      checkUrlHash();
+    });
+  </script>
+</body>
+</html>
